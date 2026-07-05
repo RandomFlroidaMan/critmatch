@@ -27,6 +27,30 @@ npm start                   # or: node server/index.js
 Visit `http://localhost:3000/welcome.html` for the public, no-login landing
 page, or `http://localhost:3000/index.html` for the full logged-in app.
 
+## Running on Replit
+
+1. Create a Repl (Node.js), then upload/unzip this project's contents into it
+   (or drag the `overtime-wellness` folder in). A `.replit` file is already
+   included so the Run button uses `npm start`.
+2. Open the **Shell** tab and run `npm install`.
+3. Open **Secrets** (the padlock icon) and add `JWT_SECRET` (any long random
+   string), plus optionally `SHOPIFY_STORE_URL`, `YOUTUBE_API_KEY`,
+   `PUBLIC_BASE_URL` — see `.env.example` for what each does. Secrets show up
+   as environment variables automatically; you don't need a `.env` file on
+   Replit.
+4. In the Shell, run `node seed.js` once to create the demo accounts/data.
+5. Click **Run**. Replit opens a webview with your public URL — that's the
+   same app, reachable at `<your-repl-url>/welcome.html` (public landing) and
+   `<your-repl-url>/index.html` (full app).
+
+**Persistence note:** progress photos and the SQLite database
+(`data/overtime.sqlite`) are stored on local disk. On a normal always-on
+Repl this persists fine between restarts. If you later use Replit
+**Deployments**, use a **Reserved VM** deployment (not Autoscale) — Autoscale
+runs multiple ephemeral instances that don't share a disk, which would break
+both the database and image uploads. For real scale, move the database to
+Postgres and photo storage to S3/Cloudinary as noted below.
+
 Demo logins created by `seed.js` (change/remove before going live):
 
 | Role         | Email                                  | Password           |
@@ -159,9 +183,10 @@ See `.env.example` for the full list. The two worth calling out:
 
 ## Architecture notes
 
-- **Database**: SQLite via Node's built-in `node:sqlite` (Node 22.5+) — no
-  external database service to provision. The file lives at
-  `data/overtime.sqlite` and is git-ignored. For a larger production
+- **Database**: SQLite via `better-sqlite3` — no external database service to
+  provision, and it works on any reasonably recent Node (no bleeding-edge
+  version requirement, unlike Node's newer built-in `node:sqlite`). The file
+  lives at `data/overtime.sqlite` and is git-ignored. For a larger production
   deployment, swap `server/db.js` for Postgres/MySQL; the rest of the app
   only talks to it through plain SQL in the route files.
 - **Auth**: email/password with `scrypt` hashing (Node's built-in `crypto`,

@@ -40,6 +40,8 @@ app.use((err, req, res, next) => {
   res.status(500).json({ error: 'Something went wrong on our end.' });
 });
 
-app.listen(PORT, () => {
-  console.log(`Overtime Wellness Community running on http://localhost:${PORT}`);
+// Bind to 0.0.0.0 (not just localhost) so this is reachable when hosted on platforms
+// like Replit that proxy in from outside the container.
+app.listen(PORT, '0.0.0.0', () => {
+  console.log(`Overtime Wellness Community running on port ${PORT}`);
 });

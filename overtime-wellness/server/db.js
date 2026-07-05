@@ -1,11 +1,11 @@
-const { DatabaseSync } = require('node:sqlite');
+const Database = require('better-sqlite3');
 const path = require('node:path');
 const fs = require('node:fs');
 
 const DATA_DIR = path.join(__dirname, '..', 'data');
 if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true });
 
-const db = new DatabaseSync(path.join(DATA_DIR, 'overtime.sqlite'));
+const db = new Database(path.join(DATA_DIR, 'overtime.sqlite'));
 
 db.exec(`
   PRAGMA foreign_keys = ON;

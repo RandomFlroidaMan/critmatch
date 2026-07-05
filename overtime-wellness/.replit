@@ -1,0 +1,9 @@
+run = "npm start"
+entrypoint = "server/index.js"
+
+[env]
+PORT = "3000"
+
+[[ports]]
+localPort = 3000
+externalPort = 80
