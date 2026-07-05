@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Overtime Collective | Overtime Mens Health</title>
+<link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand"><span class="dot">●</span> OVERTIME COLLECTIVE <span class="sub">by Overtime Mens Health</span></div>
+  <nav id="mainNav">
+    <button class="navlink" data-view="wall">Progress Wall</button>
+    <button class="navlink" data-view="community">Community</button>
+    <button class="navlink" data-view="staff">Meet the Staff</button>
+    <button class="navlink" data-view="founders">Founders</button>
+    <button class="navlink" data-view="mito">Mito Leaderboard</button>
+    <button class="navlink" data-view="profile">My Profile</button>
+    <button class="navlink" data-view="moderation" id="moderationNavBtn" style="display:none;">Moderation Queue</button>
+    <button class="navlink" data-view="admin" id="adminNavBtn" style="display:none;">Admin</button>
+  </nav>
+  <div class="account" id="accountBox"></div>
+</header>
+
+<main class="shell">
+
+  <!-- PROGRESS WALL -->
+  <section class="view" id="view-wall">
+    <div class="page-header">
+      <div>
+        <h1>Progress Wall</h1>
+        <p>Real patients, real check-ins. Every photo you post earns a badge - click any photo to see that patient's full journey.</p>
+      </div>
+      <button id="openUploadBtn">+ Post Progress Photo</button>
+    </div>
+    <div class="wall-grid" id="wallGrid"></div>
+  </section>
+
+  <!-- COMMUNITY -->
+  <section class="view" id="view-community">
+    <div class="page-header">
+      <div>
+        <h1>Community Discussion</h1>
+        <p>Share your Overtime experience, your stack, what's working, what's not, and encouragement for people just starting out.</p>
+      </div>
+      <button id="openPostBtn">+ New Post</button>
+    </div>
+    <div class="filter-row" id="communityFilters">
+      <button data-cat="" class="active">All</button>
+      <button data-cat="experience">Experience</button>
+      <button data-cat="stack">Peptide Stacks</button>
+      <button data-cat="encouragement">Encouragement</button>
+    </div>
+    <div id="communityList"></div>
+  </section>
+
+  <!-- STAFF -->
+  <section class="view" id="view-staff">
+    <div class="page-header">
+      <div>
+        <h1>Meet the Staff</h1>
+        <p>The people behind your protocol - their own wellness journeys, what they specialize in, and how to get on their calendar.</p>
+      </div>
+    </div>
+    <div class="grid cols-3" id="staffGrid"></div>
+  </section>
+
+  <!-- FOUNDERS -->
+  <section class="view" id="view-founders">
+    <div class="page-header">
+      <div>
+        <h1>Founders &amp; The Overtime Story</h1>
+        <p>Follow along, watch the latest videos, and shop the products that power the protocols.</p>
+      </div>
+    </div>
+    <div class="card" id="aboutOvertimeCard" style="margin-bottom:1.5rem;"></div>
+    <div class="grid cols-2" id="foundersGrid"></div>
+  </section>
+
+  <!-- MITO LEADERBOARD -->
+  <section class="view" id="view-mito">
+    <div class="page-header">
+      <div>
+        <h1>Mitochondria Score Leaderboard</h1>
+        <p>See how your mitochondrial function stacks up against other Overtime patients, staff, and owners - all shared voluntarily.</p>
+      </div>
+      <button id="openMitoBtn">+ Post My Score</button>
+    </div>
+    <div class="card">
+      <table class="leaderboard">
+        <thead><tr><th>Rank</th><th>Patient</th><th>Score</th><th>Test Date</th></tr></thead>
+        <tbody id="mitoTableBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- PROFILE -->
+  <section class="view" id="view-profile">
+    <div class="page-header">
+      <div><h1>My Profile</h1><p>Your badges, referral link, and mitochondria history.</p></div>
+    </div>
+    <div class="grid cols-2">
+      <div class="card">
+        <h3>My Badges</h3>
+        <div class="badge-row" id="myBadges"></div>
+      </div>
+      <div class="card">
+        <h3>Referral Program</h3>
+        <p style="color:var(--muted); font-size:0.9rem;">Invite friends to Overtime. Every signup through your link is tracked here, and referral milestones earn their own badges.</p>
+        <div class="referral-box">
+          <code id="referralLink">-</code>
+          <button class="secondary" id="copyReferralBtn">Copy Link</button>
+        </div>
+        <p class="hint">Referrals so far: <strong id="referralCount">0</strong></p>
+      </div>
+      <div class="card">
+        <h3>My Mitochondria Results</h3>
+        <div id="myMitoList"></div>
+      </div>
+      <div class="card">
+        <h3>My Progress Photo Submissions</h3>
+        <div id="mySubmittedPhotos"></div>
+      </div>
+      <div class="card">
+        <h3>My Community Post Submissions</h3>
+        <div id="mySubmittedPosts"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MODERATION QUEUE -->
+  <section class="view" id="view-moderation">
+    <div class="page-header">
+      <div>
+        <h1>Moderation Queue</h1>
+        <p>Nothing posted by patients goes live until it's reviewed here - this is the check against nudity or anything else inappropriate reaching the Progress Wall or Community.</p>
+      </div>
+    </div>
+    <div class="grid cols-2">
+      <div>
+        <h3>Pending Progress Photos</h3>
+        <div id="modPhotoList"></div>
+      </div>
+      <div>
+        <h3>Pending Community Posts</h3>
+        <div id="modPostList"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ADMIN -->
+  <section class="view" id="view-admin">
+    <div class="page-header">
+      <div><h1>Admin</h1><p>Keep the "Shop this stack" product mapping and the About Overtime blurb current without touching code.</p></div>
+    </div>
+    <div class="grid cols-2">
+      <div class="card">
+        <h3>Shopify Keyword Mapping</h3>
+        <form id="shopifyForm">
+          <label>Keyword (matched inside stack posts)</label>
+          <input name="keyword" placeholder="e.g. bpc-157" required>
+          <label>Product title</label>
+          <input name="title" placeholder="e.g. BPC-157" required>
+          <label>Shopify product URL</label>
+          <input name="product_url" placeholder="https://overtimemenshealth.com/products/..." required>
+          <button type="submit" style="margin-top:1rem;">Add Mapping</button>
+        </form>
+        <div id="shopifyList" style="margin-top:1rem;"></div>
+      </div>
+      <div class="card">
+        <h3>About Overtime Mens Health</h3>
+        <form id="aboutForm">
+          <textarea name="about" rows="8"></textarea>
+          <button type="submit" style="margin-top:1rem;">Save</button>
+        </form>
+      </div>
+    </div>
+    <div class="card" id="manageTeamCard" style="margin-top:1.5rem; display:none;">
+      <h3>Manage Team</h3>
+      <p style="color:var(--muted); font-size:0.9rem;">Clinic Owner / Super Admin only. Designate staff as Admins, or adjust patient/staff/founder roles. Clinic Owner and Super Admin roles cannot be changed here.</p>
+      <table class="leaderboard">
+        <thead><tr><th>Name</th><th>Email</th><th>Role</th><th></th></tr></thead>
+        <tbody id="teamTableBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <p class="footer-note">Overtime Mens Health &middot; The Overtime Collective &middot; <a href="/welcome.html">Public Highlights Page</a></p>
+</main>
+
+<!-- AUTH MODAL -->
+<div class="modal-backdrop" id="authModalBackdrop">
+  <div class="modal">
+    <div class="modal-header"><h2 id="authModalTitle">Log In</h2><button class="ghost" data-close-modal="authModalBackdrop">✕</button></div>
+    <form id="authForm">
+      <div id="authNameField" style="display:none;">
+        <label>Display Name</label>
+        <input name="display_name" placeholder="How you'll appear to the community">
+      </div>
+      <label>Email</label>
+      <input name="email" type="email" required>
+      <label>Password</label>
+      <input name="password" type="password" required minlength="8">
+      <p class="hint" id="authError" style="color:var(--error);"></p>
+      <button type="submit" style="margin-top:1rem; width:100%;" id="authSubmitBtn">Log In</button>
+    </form>
+    <p class="hint" style="text-align:center; margin-top:1rem;">
+      <a href="#" id="authToggleLink">Need an account? Sign up</a>
+    </p>
+  </div>
+</div>
+
+<!-- UPLOAD PROGRESS PHOTO MODAL -->
+<div class="modal-backdrop" id="uploadModalBackdrop">
+  <div class="modal">
+    <div class="modal-header"><h2>Post a Progress Photo</h2><button class="ghost" data-close-modal="uploadModalBackdrop">✕</button></div>
+    <form id="uploadForm">
+      <label>Photo</label>
+      <input name="photo" type="file" accept="image/png,image/jpeg,image/gif,image/webp" required>
+      <label>Caption (optional)</label>
+      <textarea name="caption" placeholder="What's changed since your last photo?"></textarea>
+      <p class="hint" id="uploadError" style="color:var(--error);"></p>
+      <button type="submit" style="margin-top:1rem; width:100%;">Post to the Wall</button>
+    </form>
+  </div>
+</div>
+
+<!-- TIMELINE / LIGHTBOX MODAL -->
+<div class="modal-backdrop" id="timelineModalBackdrop">
+  <div class="modal modal-wide">
+    <div class="modal-header"><h2 id="timelineTitle">Progress Timeline</h2><button class="ghost" data-close-modal="timelineModalBackdrop">✕</button></div>
+    <div class="avatar" style="aspect-ratio:auto; max-height:60vh; border-radius:12px; overflow:hidden;">
+      <img id="timelineMainImg" style="width:100%; object-fit:contain; max-height:60vh; background:#000;">
+    </div>
+    <div class="badge-row" id="timelineBadges"></div>
+    <p id="timelineCaption" style="color:var(--muted); margin-top:0.5rem;"></p>
+    <h3 style="margin-top:1.25rem; font-size:0.95rem; color:var(--muted);">Full Timeline (click to jump)</h3>
+    <div class="timeline-strip" id="timelineStrip"></div>
+  </div>
+</div>
+
+<!-- NEW COMMUNITY POST MODAL -->
+<div class="modal-backdrop" id="postModalBackdrop">
+  <div class="modal">
+    <div class="modal-header"><h2>New Community Post</h2><button class="ghost" data-close-modal="postModalBackdrop">✕</button></div>
+    <form id="postForm">
+      <label>Category</label>
+      <select name="category">
+        <option value="experience">My Overtime Experience</option>
+        <option value="stack">My Peptide Stack</option>
+        <option value="encouragement">Encouragement for Beginners</option>
+      </select>
+      <label>Title</label>
+      <input name="title" required>
+      <label>Post</label>
+      <textarea name="body" rows="6" required placeholder="Share what's working, what's not, or just encouragement..."></textarea>
+      <label>Compounds mentioned (optional, comma-separated)</label>
+      <input name="compounds" placeholder="e.g. BPC-157, Sermorelin">
+      <p class="hint">Every post is shown with a reminder that this is personal experience, not medical advice.</p>
+      <button type="submit" style="margin-top:0.5rem; width:100%;">Post</button>
+    </form>
+  </div>
+</div>
+
+<!-- MITO SUBMIT MODAL -->
+<div class="modal-backdrop" id="mitoModalBackdrop">
+  <div class="modal">
+    <div class="modal-header"><h2>Post My Mitochondria Score</h2><button class="ghost" data-close-modal="mitoModalBackdrop">✕</button></div>
+    <form id="mitoForm">
+      <label>Score</label>
+      <input name="score" type="number" step="0.1" required>
+      <label>Test Date</label>
+      <input name="test_date" type="date" required>
+      <label>Notes (optional)</label>
+      <textarea name="notes" rows="3"></textarea>
+      <label style="display:flex; gap:0.5rem; align-items:flex-start; margin-top:1rem;">
+        <input type="checkbox" name="consent" style="width:auto; margin-top:0.2rem;" required>
+        <span id="mitoConsentText" style="font-size:0.85rem; color:var(--muted);"></span>
+      </label>
+      <p class="hint" id="mitoError" style="color:var(--error);"></p>
+      <button type="submit" style="margin-top:1rem; width:100%;">Publish to Leaderboard</button>
+    </form>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="/js/api.js"></script>
+<script src="/js/app.js"></script>
+</body>
+</html>

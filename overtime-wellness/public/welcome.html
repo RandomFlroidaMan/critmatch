@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Overtime Collective | Overtime Mens Health</title>
+<meta name="description" content="Join The Overtime Collective — the free wellness community from Overtime Mens Health. Real patient progress, real staff, real results.">
+<link rel="stylesheet" href="/css/style.css">
+<style>
+  .hero { position: relative; text-align: center; padding: 5rem 1rem 3.5rem; }
+  .hero::before {
+    content: ""; position: absolute; inset: -2rem -1rem auto -1rem; height: 420px; z-index: -1;
+    background: radial-gradient(ellipse 640px 320px at 50% 0%, rgba(240,215,137,0.30), transparent 65%);
+    pointer-events: none;
+  }
+  .hero h1 {
+    font-size: clamp(1.8rem, 5vw, 2.8rem); margin-bottom: 0.5rem; color: var(--cream);
+    text-shadow: 0 0 36px rgba(240,215,137,0.45);
+  }
+  .hero p { color: var(--muted); max-width: 60ch; margin: 0 auto 1.5rem; }
+  .hero .actions { display: flex; gap: 0.75rem; justify-content: center; flex-wrap: wrap; }
+  .teaser-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 0.75rem; }
+  .teaser-grid img {
+    width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 10px;
+    filter: blur(1.5px) brightness(0.8); border: 1px solid rgba(201,162,39,0.3);
+  }
+  .section-block { margin: 3rem 0; }
+  .section-block h2 { margin-bottom: 0.4rem; color: var(--cream); }
+  .section-block > p.lead { color: var(--muted); margin-top: 0; margin-bottom: 1.25rem; }
+  .newsletter-form { display: flex; gap: 0.5rem; max-width: 460px; }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand"><span class="dot">●</span> OVERTIME COLLECTIVE <span class="sub">by Overtime Mens Health</span></div>
+  <div class="account"><a href="/index.html"><button>Log In / Join</button></a></div>
+</header>
+
+<main class="shell">
+  <div class="hero">
+    <h1>Real Progress. Real Patients. Real Overtime.</h1>
+    <p>The Overtime Collective is the free community hub for Overtime Mens Health patients - progress photos, peptide stack talk, staff wellness journeys, founder updates, and a mitochondria leaderboard. All in one place.</p>
+    <div class="actions">
+      <a href="/index.html"><button>Join the Community — Free</button></a>
+      <a href="#shop" ><button class="secondary">Shop Overtime</button></a>
+    </div>
+  </div>
+
+  <div class="section-block">
+    <h2>The Progress Wall</h2>
+    <p class="lead">A preview of what patients are sharing right now. Every photo earns a badge - join to see full timelines and post your own.</p>
+    <div class="teaser-grid" id="teaserWall"></div>
+  </div>
+
+  <div class="section-block" id="shop">
+    <div class="card" id="aboutCard"></div>
+  </div>
+
+  <div class="section-block">
+    <h2>From the Founders</h2>
+    <p class="lead">Follow along and watch our latest videos.</p>
+    <div class="grid cols-2" id="founderTeaser"></div>
+  </div>
+
+  <div class="section-block">
+    <h2>Mitochondria Leaderboard</h2>
+    <p class="lead">See how top Overtime patients, staff, and owners are scoring - shared voluntarily by each participant.</p>
+    <div class="card">
+      <table class="leaderboard"><thead><tr><th>Rank</th><th>Name</th><th>Score</th></tr></thead><tbody id="mitoTeaser"></tbody></table>
+    </div>
+  </div>
+
+  <div class="section-block">
+    <h2>Get Overtime Updates</h2>
+    <p class="lead">New videos, new products, new community wins - straight to your inbox.</p>
+    <form class="newsletter-form" id="newsletterForm">
+      <input type="email" name="email" placeholder="you@email.com" required>
+      <button type="submit">Subscribe</button>
+    </form>
+    <p class="hint" id="newsletterMsg"></p>
+  </div>
+
+  <p class="footer-note">Overtime Mens Health &middot; <a href="/index.html">Enter The Overtime Collective</a></p>
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script src="/js/api.js"></script>
+<script>
+  function $(sel) { return document.querySelector(sel); }
+  function escapeHtml(str) {
+    return String(str ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  }
+  function toast(message, isError) {
+    const el = $('#toast');
+    el.textContent = message;
+    el.classList.toggle('error', !!isError);
+    el.classList.add('show');
+    setTimeout(() => el.classList.remove('show'), 3200);
+  }
+
+  (async function loadTeaser() {
+    try {
+      const { photos } = await api.get('/api/progress/feed');
+      $('#teaserWall').innerHTML = photos.slice(0, 8).map((p) => `<img src="${p.image_path}" alt="">`).join('')
+        || '<p class="empty-state">No progress photos yet — be the first!</p>';
+    } catch { /* ignore on public page */ }
+
+    try {
+      const about = await api.get('/api/founders/about/company');
+      $('#aboutCard').innerHTML = `<h3>About Overtime Mens Health</h3><p>${escapeHtml(about.about)}</p><a href="${about.shopUrl}" target="_blank" rel="noopener"><button>Shop Overtime Mens Health →</button></a>`;
+    } catch { /* ignore */ }
+
+    try {
+      const { founders } = await api.get('/api/founders');
+      const details = await Promise.all(founders.slice(0, 2).map((f) => api.get('/api/founders/' + f.id)));
+      $('#founderTeaser').innerHTML = details.map(({ founder, videos }) => `
+        <div class="card profile-card">
+          <h3>${escapeHtml(founder.user.display_name)}</h3>
+          <div class="title">${escapeHtml(founder.role_title || '')}</div>
+          <div class="video-grid">${videos.slice(0, 3).map((v) => `<a class="video-chip" href="${v.video_url}" target="_blank" rel="noopener">🎥 ${escapeHtml(v.title || 'Watch')}</a>`).join('') || '<span class="video-chip">Coming soon</span>'}</div>
+        </div>`).join('');
+    } catch { /* ignore */ }
+
+    try {
+      const { leaderboard } = await api.get('/api/mito/leaderboard');
+      $('#mitoTeaser').innerHTML = leaderboard.slice(0, 5).map((r, i) => `<tr><td>#${i + 1}</td><td>${escapeHtml(r.display_name)}</td><td>${r.score}</td></tr>`).join('')
+        || '<tr><td colspan="3">No scores yet.</td></tr>';
+    } catch { /* ignore */ }
+  })();
+
+  $('#newsletterForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const email = new FormData(e.target).get('email');
+    try {
+      await api.post('/api/newsletter', { email });
+      $('#newsletterMsg').textContent = "You're on the list!";
+      e.target.reset();
+      toast('Subscribed!');
+    } catch (err) {
+      $('#newsletterMsg').textContent = err.message;
+    }
+  });
+</script>
+</body>
+</html>
